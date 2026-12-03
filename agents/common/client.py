@@ -29,7 +29,7 @@ def discover(url: str) -> dict:
     """Fetch an agent card without redirects and verify its endpoints."""
     validate_endpoint(url)
     card_url = url.rstrip("/") + "/.well-known/agent-card.json"
-    opener = urllib.request.build_opener(NoRedirectHandler())
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirectHandler())
     with opener.open(card_url, timeout=10) as response:
         card = json.load(response)
 
@@ -66,7 +66,9 @@ async def send(
 
     async def exchange():
         card = ParseDict(await asyncio.to_thread(discover, url), AgentCard())
-        http_client = httpx.AsyncClient(follow_redirects=False, timeout=timeout)
+        http_client = httpx.AsyncClient(
+            follow_redirects=False, timeout=timeout, trust_env=False
+        )
         client = None
         try:
             client = await create_client(
