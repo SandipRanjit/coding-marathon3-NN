@@ -136,6 +136,5 @@ def find_activities(
     except Exception as e:
         raise RuntimeError(f"Activity search failed: {e}")
 
-
 if __name__ == "__main__":
     mcp.run()
