@@ -26,10 +26,10 @@ flowchart TB
     C --> W[Travel Workflow]
     C <--> S[Internal Reviewer]
 
-    W <--> F[Flight Agent - A2A]
-    W <--> H[Hotel Agent - A2A]
-    W <--> T[Local Tours Agent - A2A]
-    W <--> R[Currency Agent - A2A]
+    W <--> F[Flight Agent(A2A)]
+    W <--> H[Hotel Agent(A2A)]
+    W <--> T[Local Tours Agent(A2A)]
+    W <--> R[Currency Agent(A2A)]
     W <--> D[Direct Python Tools]
 
     F --> M[MCP Server]
@@ -57,19 +57,35 @@ flowchart TB
 
 ### Create a virtual environment
 
+Create a virtual environment from the project root:
+
 ```bash
 python3 -m venv .venv
+```
+
+Activate it:
+
+**Git Bash (Windows):**
+```bash
 source .venv/Scripts/activate
 ```
 
-On Windows PowerShell, create and activate the environment with
-`python -m venv .venv` and `.\.venv\Scripts\Activate.ps1`. Use `python` in
-place of `python3` in the commands below.
+**Windows PowerShell:**
+```bash
+.\.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS:**
+```bash
+source .venv/bin/activate
+```
 
 ### Install dependencies
 
+With the virtual environment activated:
+
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### Configure environment variables
@@ -80,10 +96,14 @@ Create a `.env` file in the project root:
 GROQ_API_KEY=your_api_key
 ```
 
+Keep the .env file private and do not commit your API key.
+
 ### Initialize the database
 
+If database/travel.db does not exist, initialize it:
+
 ```bash
-python3 -m database.seed_database
+python -m database.seed_database
 ```
 
 Run the seed command once per checkout if `database/travel.db` is missing.
