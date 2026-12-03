@@ -44,7 +44,6 @@ async def build_travel_plan(
     """
 
     try:
-        # Validate input
         departure = date.fromisoformat(departure_date)
         returning = date.fromisoformat(return_date)
 
@@ -62,7 +61,14 @@ async def build_travel_plan(
 
         if min_activities < 2:
             raise ValueError("At least two activities are required.")
+    except ValueError:
+        return {
+            "status": "error",
+            "stage": "validation",
+            "error": "Check the travel dates, party size, budget, nights and activity count."
+        }
 
+    try:
         # Discover all specialists
         discovery = await discover_agents.ainvoke({})
 
@@ -244,9 +250,9 @@ async def build_travel_plan(
 
     except Exception as e:
 
-        logger.exception("Travel workflow failed.")
+        logger.warning("Travel workflow failed: %s", type(e).__name__)
 
         return {
             "status": "error",
-            "error": str(e)
+            "error": "Travel planning failed."
         }
