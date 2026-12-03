@@ -4,7 +4,7 @@ from starlette.applications import Starlette
 
 from a2a.server.request_handlers import DefaultRequestHandler
 from a2a.server.tasks import InMemoryTaskStore
-from a2a.server.routes import create_agent_card, create_jsonrpc_routes
+from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
 
 
 def create_agent_app(agent_card, agent_executor):

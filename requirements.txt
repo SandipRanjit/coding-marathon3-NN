@@ -1,3 +1,9 @@
 mcp==2.3.0
 pytest
 pytest-asyncio
+groq
+python-dotenv
+a2a-sdk
+uvicorn
+starlette
+protobuf
