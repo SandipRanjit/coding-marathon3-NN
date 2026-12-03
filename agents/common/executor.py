@@ -36,7 +36,6 @@ class SharedAgentExecutor(AgentExecutor):
 
         query = get_message_text(message)
 
-
         task = (
             context.current_task
             or new_task_from_user_message(message)
