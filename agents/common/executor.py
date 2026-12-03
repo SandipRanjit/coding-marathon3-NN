@@ -74,8 +74,8 @@ class SharedAgentExecutor(AgentExecutor):
 
             await updater.complete()
         
-        except Exception:
-            logger.exception("Agent execution failed")
+        except Exception as error:
+            logger.warning("Agent execution failed: %s", type(error).__name__)
 
             await updater.add_artifact(
                 parts=[
@@ -100,4 +100,3 @@ class SharedAgentExecutor(AgentExecutor):
         raise NotImplementedError(
             "Task cancellation is not supported."
         )
-    
