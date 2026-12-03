@@ -1,6 +1,11 @@
+from langchain_groq import ChatGroq
 from deepagents import create_deep_agent
 
 from agents.reviewer_agent.reviewer import REVIEWER_SUBAGENT
+from agents.concierge.agent_tools import discover_agent, call_specialist_agent
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 CONCIERGE_SYSTEM_PROMPT = """
@@ -47,10 +52,22 @@ Rules:
 - Do not present an itinerary as approved unless the Reviewer approves it.
 """
 
+def make_coordinator_model():
+    return ChatGroq(
+        model="openai/gpt-oss-120b",
+        temperature=0,
+        max_retries=2,
+    )
+
 
 concierge_agent = create_deep_agent(
+    model=make_coordinator_model(),
     name="travel_concierge",
     system_prompt=CONCIERGE_SYSTEM_PROMPT,
+    tools=[
+        discover_agent,
+        call_specialist_agent,
+    ],
     subagents=[
         REVIEWER_SUBAGENT
     ],
