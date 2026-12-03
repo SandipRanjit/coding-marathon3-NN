@@ -108,14 +108,18 @@ Keep the .env file private and do not commit your API key.
 
 ### Initialize the database
 
-If database/travel.db does not exist, initialize it:
+The application uses a shared SQLite database located at
+`database/travel.db`. If database/travel.db does not exist, initialize and populate the database by running:
 
 ```bash
 python -m database.seed_database
 ```
 
-Run the seed command once per checkout if `database/travel.db` is missing.
-It generates the database from the schema and simulated JSON data in `database/`.
+The seeded records represent simulated flights, hotels, activities,
+and currency exchange rates. The specialist agents retrieve this
+data through the MCP server or their database access functions.
+
+> No live airline, hotel, or tour-provider inventory is queried.
 
 ## 4. Running the Application
 
@@ -178,20 +182,29 @@ See [Phase 9](#9-demonstration-and-submission) for the expected itinerary and fo
 python3 -m pytest -v
 ```
 
-## 6. Features
+## 6. Features and Implementation Status
 
-- A2A specialist agent discovery and communication.
-- MCP-based travel data retrieval.
-- Flight-dependent accommodation and activity planning.
-- Currency conversion and cost calculation.
-- Availability and schedule validation.
-- Automatic budget revision.
-- Cost ledger with A2A task IDs.
-- Internal itinerary review.
+| Feature | Status | Description |
+|---|---|---|
+| Travel Concierge | Implemented | Coordinates the travel-planning workflow using Deep Agents. |
+| Flight Agent | Implemented | Searches simulated flight records through A2A and MCP. |
+| Hotel Agent | Implemented | Searches simulated hotel records through A2A and MCP. |
+| Local Tours Agent | Implemented | Searches simulated activities through A2A and MCP. |
+| Currency Agent | Implemented | Retrieves supported exchange rates through A2A. |
+| Reviewer Subagent | Implemented | Reviews proposed itineraries for missing information, dates and budget issues. |
+| Direct Python Tools | Implemented | Handle currency conversion, date validation and cost calculations. |
+| Budget Revision | Implemented | Attempts alternative travel options when the initial plan exceeds the budget. |
+| Cost Ledger | Implemented | Tracks calculated costs and specialist task IDs. |
+| SQLite and MCP Integration | Implemented | Provides simulated travel records to the specialist agents. |
 
-All travel data is simulated. No actual bookings are made.
+### Limitations and Incomplete Functionality
 
-**Limitations:** Groq API rate limits may interrupt execution, and LLM reviewer verdicts may be inconsistent. Monetary calculations and itinerary validation are handled by deterministic Python functions.
+- All travel inventory and exchange-rate data are simulated.
+- Actual flight, hotel and tour bookings are not supported.
+- Live availability from external travel providers is not queried.
+- Groq API rate limits may interrupt execution.
+- The LLM-based Reviewer may produce inconsistent verdicts.
+- Monetary calculations and itinerary validation use deterministic Python functions.
 
 ## 7. Evaluation
 
