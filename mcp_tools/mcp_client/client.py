@@ -33,17 +33,13 @@ async def main():
 
         # Test the hotel search tool
         result = await client.call_tool(
-            "find_flights",
+            "lookup_category",
             {
-                "origin": "Helsinki",
-                "destination": "London",
-                "departure_date": "2027-03-15",
-                "return_date": "2027-03-18",
-                "travelers": 2
+                "category": "museum"
             }
         )
 
-        print("\nFlight search result:")
+        print("\nCategory lookup result:")
         print(result)
 
 
