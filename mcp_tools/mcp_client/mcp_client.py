@@ -14,7 +14,7 @@ async def main():
         command=sys.executable,
         args=[
             "-m",
-            "mcp_tools.mcp_server.server"
+            "mcp_tools.mcp_server.mcp_server"
         ],
         env={
             "PYTHONPATH": str(project_root)
@@ -33,13 +33,16 @@ async def main():
 
         # Test the hotel search tool
         result = await client.call_tool(
-            "lookup_category",
+            "find_hotels",
             {
-                "category": "museum"
+                "destination": "London",
+                "check_in": "2027-03-15",
+                "check_out": "2027-03-18",
+                "travelers": 2
             }
         )
 
-        print("\nCategory lookup result:")
+        print("\nHotel search result:")
         print(result)
 
 
