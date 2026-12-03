@@ -89,27 +89,39 @@ def find_activities(
 
 class TourAgent:
 
-    def invoke(self, query: str, sessionId: str) -> str:
+    def invoke(self, query: str) -> str:
         """
-        Specialist tour agent.
-        Receives structured request
-        from the main travel agent.
+        Receives a JSON string from the shared A2A executor
+        and searches for matching activities.
         """
 
         try:
-            result = find_activities(
-                destination=query["destination"],
-                start_date=query["start_date"],
-                end_date=query["end_date"],
-                travelers=query["travelers"],
-                category=query.get("category")
+            arguments = json.loads(query)
+
+            if not isinstance(arguments, dict):
+                raise ValueError("Request must be a JSON object.")
+
+            required_fields = [
+                "destination",
+                "start_date",
+                "end_date",
+                "travelers"
+            ]
+
+            for field in required_fields:
+                if field not in arguments:
+                    raise ValueError(f"Missing required field: {field}")
+
+            return find_activities(
+                destination=arguments["destination"],
+                start_date=arguments["start_date"],
+                end_date=arguments["end_date"],
+                travelers=arguments["travelers"],
+                category=arguments.get("category")
             )
-            return result
 
         except Exception as e:
-            return (
-                f"Unable to search activities: {str(e)}"
-            )
+            raise RuntimeError(f"Unable to search activities: {e}") from e
 
 if __name__ == "__main__":
     agent = TourAgent()

@@ -4,8 +4,10 @@ from a2a.types import (
     AgentInterface,
     AgentSkill
 )
-from tour_agent import TourAgent
-from common.executor import SharedAgentExecutor
+from agents.tour_agent.tour_agent import TourAgent
+from agents.common.executor import SharedAgentExecutor
+from agents.common.server import create_agent_app
+import uvicorn
 
 tour_agent = TourAgent()
 
@@ -44,11 +46,11 @@ agent_card = AgentCard(
         "Specialist agent for finding tours "
         "and travel activities."
     ),
-    version="3.0.0",
+    version="1.0.0",
     supported_interfaces=[
         AgentInterface(
             protocol_binding="JSONRPC",
-            protocol_version="3.0",
+            protocol_version="1.0",
             url="http://127.0.0.1:11003/"
         )
     ],
@@ -59,3 +61,13 @@ agent_card = AgentCard(
     default_output_modes=["text/plain"],
     skills=[skill]
 )
+
+app = create_agent_app(agent_card, executor)
+
+
+if __name__ == "__main__":
+    uvicorn.run(
+        app,
+        host="127.0.0.1",
+        port=11003
+    )
