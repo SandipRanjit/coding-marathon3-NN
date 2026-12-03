@@ -35,7 +35,7 @@ async def call_mcp_tool(
             arguments
         )
 
-        if getattr(result, "isError", False):
+        if result.is_error:
             raise RuntimeError(
                 f"MCP tool execution failed: {result}"
             )
@@ -53,7 +53,7 @@ async def call_mcp_tool(
 
         structured = getattr(
             result,
-            "structuredContent",
+            "structured_content",
             None
         )
 
@@ -126,13 +126,12 @@ class TourAgent:
 if __name__ == "__main__":
     agent = TourAgent()
     response = agent.invoke(
-        {
+        json.dumps({
             "destination": "London",
             "start_date": "2027-03-15",
             "end_date": "2027-03-18",
             "travelers": 2,
             "category": "museum"
-        },
-        "test-session"
+        })
     )
     print(response)

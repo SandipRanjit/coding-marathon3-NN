@@ -5,8 +5,7 @@ import os
 from pathlib import Path
 from contextlib import asynccontextmanager
 
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
+from mcp import Client, StdioServerParameters
 
 
 @asynccontextmanager
@@ -21,7 +20,7 @@ async def get_session():
                 project_root
                 / "mcp_tools"
                 / "mcp_server"
-                / "server.py"
+                / "mcp_server.py"
             )
         ],
         env={
@@ -30,13 +29,8 @@ async def get_session():
         }
     )
 
-    async with stdio_client(server) as (read, write):
-
-        async with ClientSession(read, write) as session:
-
-            await session.initialize()
-
-            yield session
+    async with Client(server) as session:
+        yield session
 
 
 
