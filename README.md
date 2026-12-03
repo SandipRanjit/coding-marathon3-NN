@@ -21,24 +21,24 @@ A multi-agent travel planning application built with Deep Agents, A2A, MCP and S
 
 ```mermaid
 flowchart TB
-    U[User] --> C[Travel Concierge<br/>Deep Agents Coordinator]
+    U["User"] --> C["Travel Concierge<br/>Deep Agents Coordinator"]
 
-    C <--> S[Internal Reviewer]
+    C <--> S["Internal Reviewer"]
 
-    C <--> F[Flight Agent (A2A)]
-    C <--> H[Hotel Agent (A2A)]
-    C <--> T[Local Tours Agent (A2A)]
-    C <--> R[Currency Agent (A2A)]
-    C <--> D[Direct Python Tools]
+    C <--> F["Flight Agent (A2A)"]
+    C <--> H["Hotel Agent (A2A)"]
+    C <--> T["Local Tours Agent (A2A)"]
+    C <--> R["Currency Agent (A2A)"]
+    C <--> D["Direct Python Tools"]
 
-    F --> M[MCP Server]
+    F --> M["MCP Server"]
     H --> M
     T --> M
 
-    M <--> DB[(SQLite Database)]
+    M <--> DB[("SQLite Database")]
     R <--> DB
 
-    C --> O[Final Itinerary]
+    C --> O["Final Itinerary"]
     O --> U
 ```
 
