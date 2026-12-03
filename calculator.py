@@ -99,4 +99,3 @@ def calculate_total_cost(
         "within_budget": total_cost <= budget_minor,
         "currency": target_currency
     }
-

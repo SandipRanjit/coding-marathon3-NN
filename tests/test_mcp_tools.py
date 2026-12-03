@@ -3,8 +3,8 @@ import asyncio
 import sys
 from pathlib import Path
 
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
+from mcp_tools import ClientSession, StdioServerParameters
+from mcp_tools.client.stdio import stdio_client
 
 
 SERVER_PATH = (

@@ -1,4 +1,5 @@
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer
+
 from database.queries import (
     search_flights,
     search_hotels,
@@ -6,7 +7,7 @@ from database.queries import (
 )
 from datetime import date
 
-mcp = FastMCP('travel-tools')
+mcp = MCPServer("travel-tools")
 
 def validate_date(date_string: str):
     try:
@@ -134,3 +135,7 @@ def find_activities(
 
     except Exception as e:
         raise RuntimeError(f"Activity search failed: {e}")
+
+
+if __name__ == "__main__":
+    mcp.run()
