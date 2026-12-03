@@ -59,7 +59,7 @@ flowchart TB
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/Scripts/activate
 ```
 
 On Windows PowerShell, create and activate the environment with
@@ -69,7 +69,7 @@ place of `python3` in the commands below.
 ### Install dependencies
 
 ```bash
-python3 -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
 ### Configure environment variables
