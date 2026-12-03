@@ -14,7 +14,7 @@ def validate_date(date_string: str):
         date.fromisoformat(date_string)
     except ValueError:
         raise ValueError(
-            f"Invalid date format: {date_string}. Use YYYY-MM-DD"
+            "Invalid date format. Use YYYY-MM-DD."
         )
 
 def validate_date_range(start_date: str, end_date: str):
@@ -68,8 +68,8 @@ def find_flights(
     except ValueError as e:
         raise ValueError(str(e))
 
-    except Exception as e:
-        raise RuntimeError(f"Flight search failed: {e}")
+    except Exception:
+        raise RuntimeError("Flight search failed.") from None
 
 @mcp.tool()
 def find_hotels(
@@ -100,8 +100,8 @@ def find_hotels(
     except ValueError as e:
         raise ValueError(str(e))
 
-    except Exception as e:
-        raise RuntimeError(f"Hotel search failed: {e}")
+    except Exception:
+        raise RuntimeError("Hotel search failed.") from None
 
 
 @mcp.tool()
@@ -133,8 +133,8 @@ def find_activities(
     except ValueError as e:
         raise ValueError(str(e))
 
-    except Exception as e:
-        raise RuntimeError(f"Activity search failed: {e}")
+    except Exception:
+        raise RuntimeError("Activity search failed.") from None
 
 if __name__ == "__main__":
     mcp.run()
