@@ -444,7 +444,7 @@ async def discover_agents() -> dict:
             agents.append({
                 "agent": name,
                 "status": "error",
-                "error": str(result)
+                "error": "Specialist discovery failed."
             })
         else:
             agents.append(result)
@@ -506,13 +506,13 @@ async def call_specialist(
         logger.warning(
             "agent_call_failed agent=%s error=%s",
             agent_name,
-            str(e)
+            type(e).__name__
         )
 
         return {
             "agent": agent_name,
             "status": "error",
-            "error": str(e)
+            "error": "Specialist request failed."
         }
 
 
