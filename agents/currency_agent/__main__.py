@@ -84,6 +84,7 @@ def main():
     uvicorn.run(
         app,
         host=args.host,
+        proxy_headers=False,
         port=args.port,
     )
 
