@@ -1,8 +1,7 @@
-from contextlib import closing
 from datetime import date
 from decimal import Decimal
 
-from database.connection import get_read_only_connection
+from database.connection import managed_read_only_connection
 
 
 def search_flights(
@@ -34,7 +33,7 @@ def search_flights(
         ORDER BY fare_minor ASC
     """
 
-    with closing(get_read_only_connection()) as conn:
+    with managed_read_only_connection() as conn:
 
         rows = conn.execute(
             query,
@@ -78,7 +77,7 @@ def search_hotels(
         ORDER BY nightly_minor ASC
     """
 
-    with closing(get_read_only_connection()) as conn:
+    with managed_read_only_connection() as conn:
 
         rows = conn.execute(
             query,
@@ -134,7 +133,7 @@ def search_tours(
 
     query += " ORDER BY start ASC"
 
-    with closing(get_read_only_connection()) as conn:
+    with managed_read_only_connection() as conn:
 
         rows = conn.execute(query, params).fetchall()
 
@@ -158,7 +157,7 @@ def get_exchange_rate(
           AND target = ?
     """
 
-    with closing(get_read_only_connection()) as conn:
+    with managed_read_only_connection() as conn:
 
         row = conn.execute(
             query,
@@ -171,4 +170,3 @@ def get_exchange_rate(
             )
 
         return Decimal(row["rate"])
-

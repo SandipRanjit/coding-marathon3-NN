@@ -43,3 +43,13 @@ def managed_connection():
         yield connection
     finally:
         connection.close()
+
+
+@contextmanager
+def managed_read_only_connection():
+    connection = get_read_only_connection()
+
+    try:
+        yield connection
+    finally:
+        connection.close()
