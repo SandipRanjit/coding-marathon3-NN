@@ -4,6 +4,12 @@ from deepagents import create_deep_agent
 from agents.reviewer_agent.reviewer import REVIEWER_SUBAGENT
 from agents.concierge.agent_tools import discover_agent, call_specialist_agent
 from dotenv import load_dotenv
+from agents.concierge.planning_tools import (
+    currency_conversion_tool,
+    trip_cost_tool,
+    validate_travel_dates,
+    check_budget,
+)
 
 load_dotenv()
 
@@ -50,6 +56,27 @@ Rules:
 - Clearly distinguish confirmed information from estimates.
 - Do not claim that a booking has been made.
 - Do not present an itinerary as approved unless the Reviewer approves it.
+
+EXECUTION WORKFLOW:
+
+1. Extract the user's travel requirements.
+2. Validate travel dates using validate_travel_dates.
+3. If dates are invalid, ask the user to correct them.
+4. Discover the required specialist agents using discover_agent.
+5. Call the Flight, Hotel, Currency, and Tours agents using
+   call_specialist_agent.
+6. Use the actual specialist results. Never invent missing results.
+7. Calculate the estimated trip cost using trip_cost_tool.
+8. Check the budget using check_budget when needed.
+9. Delegate the proposed itinerary to itinerary_reviewer.
+10. If the Reviewer requests revisions, correct the issues and
+    request another review.
+11. Present the final itinerary and clearly disclose limitations.
+
+RETRY LIMITS:
+- Do not retry a failed specialist request more than twice.
+- Do not perform more than two review-and-revision cycles.
+- If a specialist remains unavailable, report the missing information.
 """
 
 def make_coordinator_model():
@@ -67,6 +94,10 @@ concierge_agent = create_deep_agent(
     tools=[
         discover_agent,
         call_specialist_agent,
+        currency_conversion_tool,
+        trip_cost_tool,
+        validate_travel_dates,
+        check_budget,
     ],
     subagents=[
         REVIEWER_SUBAGENT
