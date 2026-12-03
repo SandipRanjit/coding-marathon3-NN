@@ -1,32 +1,31 @@
+
 import sqlite3
 from pathlib import Path
+from contextlib import contextmanager
 
-HERE = Path(__file__).resolve().parent
-DB_PATH = HERE / "travel.db"
+# Define database location
+DATABASE_DIR = Path(__file__).resolve().parent
+DATABASE_DIR.mkdir(parents=True, exist_ok=True)
+
+DATABASE_PATH = DATABASE_DIR / "travel.db"
 
 
-def get_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(
-        f"{DB_PATH.as_uri()}?mode=ro",
-        uri=True
-    )
+def get_connection():
+    """Create and return a SQLite database connection."""
+    connection = sqlite3.connect(DATABASE_PATH)
 
-    conn.row_factory = sqlite3.Row
+    # Enable foreign-key enforcement
+    connection.execute("PRAGMA foreign_keys = ON")
 
-    return conn
+    return connection
 
-if __name__ == "__main__":
-    conn = get_connection()
+
+@contextmanager
+def managed_connection():
+    """Provide a database connection and ensure it is closed."""
+    connection = get_connection()
 
     try:
-        for table in ("flights", "hotels", "tours", "exchange_rates"):
-            count = conn.execute(
-                f"SELECT COUNT(*) FROM {table}"
-            ).fetchone()[0]
-
-            print(f"{table}: {count} records")
-
-        print("Database connection successful!")
-
+        yield connection
     finally:
-        conn.close()
+        connection.close()
