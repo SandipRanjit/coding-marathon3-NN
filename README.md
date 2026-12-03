@@ -4,8 +4,6 @@ A multi-agent travel planning application built with Deep Agents, A2A, MCP and S
 
 ## 1. Design Decisions
 
-Discuss the following questions with your group before you start coding.
-
 | Question | Your decision | Why? |
 |---|---|---|
 | Which LLM will you use? | Groq-hosted `openai/gpt-oss-120b`. | Fast inference and tool-calling support. |
@@ -46,7 +44,7 @@ flowchart TB
 
 ## 2. Technology Stack
 
-- Python 3.12
+- Python 3.12 (project target), with verification also run on Python 3.14
 - Deep Agents and LangChain
 - Groq
 - Agent-to-Agent Protocol (A2A)
@@ -63,6 +61,10 @@ flowchart TB
 python3 -m venv .venv
 source .venv/bin/activate
 ```
+
+On Windows PowerShell, create and activate the environment with
+`python -m venv .venv` and `.\.venv\Scripts\Activate.ps1`. Use `python` in
+place of `python3` in the commands below.
 
 ### Install dependencies
 
@@ -84,7 +86,8 @@ GROQ_API_KEY=your_api_key
 python3 -m database.seed_database
 ```
 
-The database is generated locally using the schema and simulated JSON data provided in the `database/` directory.
+Run the seed command once per checkout if `database/travel.db` is missing.
+It generates the database from the schema and simulated JSON data in `database/`.
 
 ## 4. Running the Application
 
@@ -101,7 +104,9 @@ Run each command in a separate terminal from the project root, with the virtual 
 
 ### Run the Travel Concierge
 
-With all four specialist agents running, execute:
+With all four specialist agents running, execute the example below. In
+PowerShell, put the Python lines between `@'` and `'@ | python -` on their
+own lines in place of the Bash heredoc delimiters.
 
 ```bash
 python3 - <<'PY'
@@ -137,7 +142,7 @@ asyncio.run(main())
 PY
 ```
 
-To test automatic budget revision, change the budget to `800 EUR`.
+See [Phase 9](#9-demonstration-and-submission) for the expected itinerary and follow-up requests.
 
 ## 5. Running Tests
 
@@ -159,3 +164,111 @@ python3 -m pytest -v
 All travel data is simulated. No actual bookings are made.
 
 **Limitations:** Groq API rate limits may interrupt execution, and LLM reviewer verdicts may be inconsistent. Monetary calculations and itinerary validation are handled by deterministic Python functions.
+
+## 7. Evaluation
+
+Run the evaluation against the seeded database. If `database/travel.db` is
+missing, initialize it first using the command in section 3.
+
+```bash
+python3 -m pytest -v tests/test_travel_evaluation.py
+```
+
+The default run replaces A2A transport with SQLite-backed responses. It checks
+the selected records, dates, capacities, activity schedule, EUR cost ledger,
+budget revisions, and the requests and task IDs used by the workflow.
+The evaluation covers 14 workflow cases, including the three budget examples,
+unavailable options, and requests that should stop before a specialist call.
+
+| Helsinki–London budget | Expected result |
+|---|---|
+| €1,500 | F1, H2, T1 and T2 cost €1,010, leaving €490. |
+| €800 | Revises to F2, H2, T3 and T4 for €740, leaving €60. |
+| €100 | No itinerary fits. The cheapest valid combination costs €740. |
+
+For live trajectory evidence, start the four specialists from section 4, set
+`TRAVEL_EVALUATION_LIVE=1`, and rerun the evaluation with
+`--log-cli-level=INFO`. This sends real A2A requests and checks the task IDs
+returned by the specialists against the final cost ledger. The flight, hotel,
+and tour specialists query SQLite through MCP.
+
+With the same specialists running and a configured `GROQ_API_KEY`, also set
+`TRAVEL_EVALUATION_GROQ=1` to check the natural-language Concierge response and
+its reviewer delegation. In PowerShell, set these flags with
+`$env:TRAVEL_EVALUATION_LIVE = "1"` and
+`$env:TRAVEL_EVALUATION_GROQ = "1"`.
+
+The live regression run on Windows with Python 3.14 passed all 15 evaluation
+cases, including the hosted Groq test. The hosted test checks that planning
+succeeds before checking reviewer delegation and the final verdict and costs.
+
+## 8. Security and Reliability
+
+The Concierge exposes the travel planner and the itinerary reviewer. It
+blocks other tools at execution, including filesystem tools and delegation
+to the general-purpose subagent. The reviewer has no callable tools.
+Both prompts treat retrieved travel records as data.
+
+The A2A specialists accept native loopback requests with a local Host
+header. The Concierge uses registered endpoints and checks advertised
+interfaces. The local services assume other processes on the same machine
+are trusted. Keep them on loopback.
+
+Queries bind user values as SQLite parameters and use a read-only database
+connection. MCP subprocesses receive the project path without copying the
+parent environment. Keep the Groq key in the ignored `.env` file.
+
+Specialist failures return a generic message, and the planner stops if a
+required specialist fails. The A2A client has discovery and task timeouts.
+Groq requests have a 30-second per-request timeout and bounded retries.
+
+```bash
+python3 -m pytest -v tests/test_travel_security.py
+```
+
+We derived ten security tests from the Phase 8 requirements.
+The local suite covers tool restrictions, endpoint access, parameterized
+lookup, MCP environment isolation, and safe timeout and connection errors.
+On Windows with Python 3.14, all 10 security cases passed and the full local
+suite reported 67 passes and one opt-in Groq test skipped.
+
+## 9. Demonstration and Submission
+
+Follow [installation](#3-installation) and [run the Concierge](#4-running-the-application)
+with the supplied Helsinki–London request. It covers two adults traveling
+15–18 March 2027, three hotel nights, a museum visit and sightseeing, with a
+€1,500 budget.
+
+### Verified itinerary
+
+All times are local to the city shown. The Currency Agent supplies the simulated
+rate of £1 = €1.20.
+
+| Option | Schedule | Calculation | EUR |
+|---|---|---|---:|
+| Return flight F1 | 15 Mar, Helsinki 08:00 → London 09:10. 18 Mar, London 18:00 → Helsinki 23:00. | 2 × €220 return fare | €440 |
+| Hotel H2 | 15–18 Mar, one room for two adults | 3 × £100 × 1.20 | €360 |
+| Museum tour T1 | 16 Mar, 10:00–12:00 | 2 × £50 × 1.20 | €120 |
+| Sightseeing walk T2 | 17 Mar, 14:00–16:00 | £75 per group × 1.20 | €90 |
+| **Total** | | | **€1,010** |
+| **Remaining budget** | | €1,500 − €1,010 | **€490** |
+
+The itinerary uses simulated inventory and excludes meals, local transport and insurance.
+
+### Show the agent calls and budget revision
+
+1. In the [live evaluation](#7-evaluation), enable INFO logs and find the
+   `agent_discovered` and `agent_call_completed` entries. Match the four
+   returned specialist task IDs with the itinerary's cost ledger, including
+   the currency conversion task ID. Task IDs are generated on each run.
+2. In the Concierge output, show the successful `build_travel_plan` result,
+   the `task` delegation to `itinerary_reviewer`, and the verdict reported
+   in the final answer.
+3. Rerun the same request at €800. The planner revises the initial €1,010
+   itinerary to €740 using F2, H2, T3 and T4. At €100, it reports that no
+   valid itinerary fits and gives €740 as the cheapest valid combination.
+
+The [architecture and design decisions](#1-design-decisions) explain why A2A
+connects the specialists, MCP retrieves travel data, and Python validates
+schedules and costs. The [evaluation](#7-evaluation) and
+[security results](#8-security-and-reliability) record the verification runs.
