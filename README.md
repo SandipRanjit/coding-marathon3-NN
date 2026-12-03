@@ -309,6 +309,50 @@ The itinerary uses simulated inventory and excludes meals, local transport and i
    itinerary to €740 using F2, H2, T3 and T4. At €100, it reports that no
    valid itinerary fits and gives €740 as the cheapest valid combination.
 
+### Execution Evidence
+
+The following screenshots were captured during an actual execution
+of the Travel Concierge using the Helsinki–London travel request
+with a €1,500 budget.
+
+#### Agent Discovery
+
+All four specialist agents were successfully discovered along with
+their advertised skills.
+
+![Agent Discovery](assets/agent_discovery.png)
+
+#### Completed Agent Calls and Specialist Task IDs
+
+All four specialist agents successfully completed their A2A requests
+and returned unique task IDs.
+
+![Completed Agent Calls](assets/agent_calls.png)
+
+#### Travel Plan Result
+
+The `build_travel_plan` tool successfully validated the itinerary
+with a total cost of €1,010 and a remaining budget of €490.
+The result includes the cost ledger, exchange rates and specialist
+task IDs.
+
+![Travel Plan Result](assets/travel_plan_result.png)
+
+#### Reviewer Delegation
+
+The Concierge delegated the generated itinerary to the internal
+`itinerary_reviewer` subagent for validation.
+
+![Reviewer Delegation](assets/reviewer_delegation.png)
+
+#### Reviewer Verdict
+
+The Reviewer returned an `APPROVED` verdict, confirming that the
+itinerary satisfied the travel requirements, schedule constraints
+and budget.
+
+![Reviewer Verdict](assets/reviewer_verdict.png)
+
 The [architecture and design decisions](#1-design-decisions) explain why A2A
 connects the specialists, MCP retrieves travel data, and Python validates
 schedules and costs. The [evaluation](#7-evaluation) and
