@@ -1,6 +1,5 @@
 import asyncio
 import json
-import os
 import sys
 import uvicorn
 
@@ -39,7 +38,6 @@ mcp_server = StdioServerParameters(
         "mcp_tools.mcp_server.mcp_server"
     ],
     env={
-        **os.environ,
         "PYTHONPATH": str(PROJECT_ROOT)
     }
 )
