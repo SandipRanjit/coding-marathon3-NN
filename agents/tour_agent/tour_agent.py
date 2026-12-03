@@ -1,13 +1,9 @@
 
 import asyncio
 import json
-import os
 import sys
 from pathlib import Path
-from dotenv import load_dotenv
 from mcp import Client, StdioServerParameters
-
-load_dotenv()
 
 project_root = Path(__file__).resolve().parents[2]
 
@@ -18,7 +14,6 @@ server = StdioServerParameters(
         "mcp_tools.mcp_server.mcp_server"
     ],
     env={
-        **os.environ,
         "PYTHONPATH": str(project_root)
     }
 )
